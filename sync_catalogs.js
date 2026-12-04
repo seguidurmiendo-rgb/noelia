@@ -1,50 +1,122 @@
-const https = require('https');
+'use strict';
+
 const fs = require('fs');
+const path = require('path');
 
-const SOURCE_URL = 'https://linkbio.co/70626033NT5YG';
-const OUTPUT_FILE = 'catalogs.json';
+const APPS_SCRIPT_URL =
+    process.env.CATALOGS_API_URL ||
+    'https://script.google.com/macros/s/AKfycbzExdds6b-GohChV2QznSANOvUf7G5XhKVUCkkZ2zaYc_clykdL4kGvrmdMgQ4Owzo/exec';
 
-console.log('🤖 Iniciando sincronización de catálogos...');
+const OUTPUT_FILE = path.join(__dirname, 'catalogs.json');
+const FETCH_TIMEOUT_MS = 20000;
 
-https.get(SOURCE_URL, (res) => {
-    let html = '';
-    res.on('data', (chunk) => html += chunk);
-    res.on('end', () => {
-        try {
-            // Buscamos los links en el HTML. Linkbio suele tenerlos en un objeto JSON dentro de un script.
-            // O podemos usar una expresión regular para capturar los botones y sus links.
-            const links = [];
-            
-            // Expresión regular para encontrar los enlaces de Google Drive en los botones
-            const driveRegex = /https:\/\/drive\.google\.com\/file\/d\/[a-zA-Z0-9_-]+\/view[?usp=drivesdk]*/g;
-            const allDriveLinks = html.match(driveRegex) || [];
-            
-            // Para los nombres, buscamos patrones comunes de botones
-            // Nota: Esta es una versión simplificada. En un entorno real, Linkbio es dinámico,
-            // pero podemos capturar los links principales.
-            
-            // Mapeo manual de nombres basado en el orden encontrado (o detección por texto)
-            const names = ["AVON", "CASA & ESTILO", "ALL BEAUTY", "BAGUÉS", "UNLOCK", "MONIQUE ARNOLD", "NATURA"];
-            
-            const uniqueLinks = [...new Set(allDriveLinks)];
-            
-            const updatedData = uniqueLinks.map((link, index) => ({
-                name: names[index] || `Catálogo ${index + 1}`,
-                url: link,
-                status: "Actualizado"
-            }));
+const BRAND_NAME_MAP = {
+    BAGUES: 'BAGUÉS',
+    MONIQUE: 'MONIQUE ARNOLD'
+};
 
-            if (updatedData.length > 0) {
-                fs.writeFileSync(OUTPUT_FILE, JSON.stringify(updatedData, null, 4));
-                console.log(`✅ ¡Éxito! Se actualizaron ${updatedData.length} catálogos.`);
-            } else {
-                console.log('⚠️ No se encontraron links nuevos. Verificando estructura...');
+function normalizeBrandName(rawName) {
+    if (typeof rawName !== 'string') return '';
+    const cleaned = rawName.trim().replace(/\s+/g, ' ');
+    if (!cleaned) return '';
+    const upper = cleaned.toUpperCase();
+    return BRAND_NAME_MAP[upper] || upper;
+}
+
+function isValidHttpsUrl(rawUrl) {
+    if (typeof rawUrl !== 'string') return false;
+    const trimmed = rawUrl.trim();
+    if (!trimmed || trimmed === '#') return false;
+    try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === 'https:';
+    } catch {
+        return false;
+    }
+}
+
+function normalizeStatus(rawStatus) {
+    if (typeof rawStatus !== 'string') return 'Vigente';
+    const cleaned = rawStatus.trim();
+    return cleaned || 'Vigente';
+}
+
+async function syncCatalogs() {
+    console.log('Iniciando sincronización de catálogos desde Google Apps Script...');
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+
+    let response;
+    try {
+        response = await fetch(APPS_SCRIPT_URL, {
+            method: 'GET',
+            redirect: 'follow',
+            signal: controller.signal,
+            headers: {
+                Accept: 'application/json'
             }
+        });
+    } catch (err) {
+        clearTimeout(timer);
+        const reason = err.name === 'AbortError' ? `timeout (${FETCH_TIMEOUT_MS}ms)` : err.message;
+        console.error(`Error de red al consultar Apps Script: ${reason}`);
+        process.exit(1);
+    } finally {
+        clearTimeout(timer);
+    }
 
-        } catch (error) {
-            console.error('❌ Error al procesar el HTML:', error);
+    if (!response.ok) {
+        console.error(`Respuesta HTTP inválida del endpoint: ${response.status} ${response.statusText}`);
+        process.exit(1);
+    }
+
+    let payload;
+    try {
+        payload = await response.json();
+    } catch (err) {
+        console.error('La respuesta del endpoint no es JSON válido:', err.message);
+        process.exit(1);
+    }
+
+    if (!Array.isArray(payload)) {
+        const detail = payload && payload.error ? payload.error : 'se esperaba un array de catálogos';
+        console.error(`Formato de respuesta inválido: ${detail}`);
+        process.exit(1);
+    }
+
+    const seenUrls = new Set();
+    const seenNames = new Set();
+    const normalized = [];
+
+    for (const item of payload) {
+        if (!item || typeof item !== 'object') continue;
+        const name = normalizeBrandName(item.name);
+        const url = typeof item.url === 'string' ? item.url.trim() : '';
+        if (!name || !isValidHttpsUrl(url)) {
+            console.warn(`Entrada omitida por datos inválidos: ${JSON.stringify(item)}`);
+            continue;
         }
-    });
-}).on('error', (err) => {
-    console.error('❌ Error de red:', err.message);
-});
+        if (seenUrls.has(url) || seenNames.has(name)) continue;
+        seenUrls.add(url);
+        seenNames.add(name);
+
+        normalized.push({
+            name,
+            url,
+            status: normalizeStatus(item.status)
+        });
+    }
+
+    if (normalized.length === 0) {
+        console.error('No se obtuvieron catálogos válidos desde Apps Script. Abortando para proteger catalogs.json.');
+        process.exit(1);
+    }
+
+    normalized.sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+
+    fs.writeFileSync(OUTPUT_FILE, JSON.stringify(normalized, null, 4) + '\n', 'utf8');
+    console.log(`Sincronización completada: ${normalized.length} catálogos guardados en catalogs.json.`);
+}
+
+syncCatalogs();

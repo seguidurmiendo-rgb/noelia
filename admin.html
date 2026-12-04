@@ -2,105 +2,188 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#FAF6F1">
     <title>Vittoria Admin | Panel de Gestión</title>
-    <link rel="stylesheet" href="admin.css?v=1.0">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script src="https://npmcdn.com/flatpickr/dist/l10n/es.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+
+    <!-- Fuentes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Librerías externas (versiones fijas + defer) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="admin.css?v=2.0">
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/es.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js" defer></script>
+    <script src="admin.js?v=2.0" defer></script>
 </head>
 <body>
 
     <!-- Pantalla de Login -->
-    <div id="login-overlay" class="active">
+    <div id="login-overlay" class="active" role="region" aria-label="Inicio de sesión">
         <div class="login-box">
-            <img src="vittoria_premium_logo_1778113391456.png" alt="Vittoria Logo" class="login-logo">
+            <img src="assets/logo-vittoria-sm.webp" alt="Vittoria Cosméticos" width="300" height="196" class="login-logo">
+            <p class="login-kicker">Espacio Privado</p>
             <h2>Panel de Gestión</h2>
-            <form id="login-form">
+            <p class="login-subtitle">Ingresá tus credenciales para administrar pedidos, clientas y cobranzas.</p>
+
+            <form id="login-form" novalidate>
                 <div class="input-group">
-                    <i data-lucide="user"></i>
-                    <input type="text" id="login-user" placeholder="Usuario" required>
+                    <label for="login-user" class="sr-only">Usuario</label>
+                    <i data-lucide="user" aria-hidden="true"></i>
+                    <input type="text" id="login-user" name="username" placeholder="Usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required>
                 </div>
                 <div class="input-group">
-                    <i data-lucide="lock"></i>
-                    <input type="password" id="login-pass" placeholder="Contraseña" required>
+                    <label for="login-pass" class="sr-only">Contraseña</label>
+                    <i data-lucide="lock" aria-hidden="true"></i>
+                    <input type="password" id="login-pass" name="password" placeholder="Contraseña" autocomplete="current-password" required>
                 </div>
-                <button type="submit" class="btn-primary">Ingresar</button>
+                <button type="submit" id="btn-login-submit" class="btn-primary btn-full">
+                    <i data-lucide="log-in" aria-hidden="true"></i>
+                    <span>Ingresar</span>
+                </button>
             </form>
         </div>
     </div>
 
     <!-- Layout Principal -->
     <div id="app-layout" class="hidden">
-        
-        <!-- Sidebar Izquierdo -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <h1 class="brand-text">Vittoria</h1>
+
+        <!-- Barra Superior Móvil (visible <= 900px) -->
+        <header class="mobile-topbar">
+            <div class="mobile-brand">
+                <img src="assets/logo-vittoria-sm.webp" alt="Vittoria" width="300" height="196" class="mobile-brand-logo">
                 <span class="badge">Admin</span>
             </div>
-            
+            <div class="mobile-topbar-actions">
+                <button type="button" id="btn-toggle-mobile-kpis" class="btn-pill-soft" aria-expanded="true" aria-controls="mobile-kpis-strip">
+                    <i data-lucide="bar-chart-3" aria-hidden="true"></i>
+                    <span>Resumen</span>
+                </button>
+                <button type="button" id="btn-logout-mobile" class="btn-icon" aria-label="Cerrar sesión" title="Cerrar sesión">
+                    <i data-lucide="log-out" aria-hidden="true"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Tira de KPIs Móvil (visible <= 900px) -->
+        <section id="mobile-kpis-strip" class="mobile-kpis-strip" aria-label="Indicadores rápidos">
+            <div class="kpi-mini-card">
+                <span class="kpi-mini-label">Pendientes</span>
+                <strong class="kpi-mini-value" id="mobile-stat-pendientes">0</strong>
+            </div>
+            <div class="kpi-mini-card">
+                <span class="kpi-mini-label">Ventas (Mes)</span>
+                <strong class="kpi-mini-value" id="mobile-stat-ventas">$0</strong>
+            </div>
+            <div class="kpi-mini-card kpi-mini-success">
+                <span class="kpi-mini-label">Ganancia (Mes)</span>
+                <strong class="kpi-mini-value" id="mobile-stat-ganancia">$0</strong>
+            </div>
+            <div class="kpi-mini-card kpi-mini-danger">
+                <span class="kpi-mini-label">A Cobrar</span>
+                <strong class="kpi-mini-value" id="mobile-stat-cobrar">$0</strong>
+            </div>
+        </section>
+
+        <!-- Sidebar Izquierdo (Escritorio) -->
+        <aside class="sidebar" aria-label="Navegación principal">
+            <div class="sidebar-header">
+                <img src="assets/logo-vittoria-sm.webp" alt="Vittoria" width="300" height="196" class="sidebar-logo">
+                <div class="sidebar-brand-row">
+                    <h1 class="brand-text">Vittoria</h1>
+                    <span class="badge">Admin</span>
+                </div>
+            </div>
+
             <nav class="sidebar-nav">
-                <a href="#" class="nav-item active" data-target="view-pedidos">
-                    <i data-lucide="shopping-bag"></i> Pedidos
+                <a href="#pedidos" class="nav-item active" data-target="view-pedidos">
+                    <i data-lucide="shopping-bag" aria-hidden="true"></i>
+                    <span>Pedidos</span>
                 </a>
-                <a href="#" class="nav-item" data-target="view-clientes">
-                    <i data-lucide="users"></i> Clientes
+                <a href="#clientes" class="nav-item" data-target="view-clientes">
+                    <i data-lucide="users" aria-hidden="true"></i>
+                    <span>Clientes</span>
                 </a>
-                <a href="#" class="nav-item" data-target="view-articulos"><i data-lucide="package"></i> Artículos</a>
-                <a href="#" class="nav-item" data-target="view-pagos"><i data-lucide="dollar-sign"></i> Cobranzas</a>
-                <!-- <a href="#" class="nav-item" data-target="view-stats">
-                    <i data-lucide="bar-chart-2"></i> Estadísticas
-                </a> -->
+                <a href="#articulos" class="nav-item" data-target="view-articulos">
+                    <i data-lucide="package" aria-hidden="true"></i>
+                    <span>Artículos</span>
+                </a>
+                <a href="#cobranzas" class="nav-item" data-target="view-pagos">
+                    <i data-lucide="wallet" aria-hidden="true"></i>
+                    <span>Cobranzas</span>
+                </a>
             </nav>
-            
-            <div class="sidebar-footer" style="display: flex; flex-direction: column; gap: 15px;">
+
+            <div class="sidebar-footer">
                 <div class="sidebar-stats">
-                    <h4 style="color: var(--primary-color); font-size: 0.8rem; text-transform: uppercase; margin-bottom: 10px; opacity: 0.8; letter-spacing: 1px;">Indicadores</h4>
+                    <h4 class="sidebar-stats-title">Indicadores</h4>
                     <div class="stat-item">
-                        <span class="stat-label"><i data-lucide="package" style="width: 14px;"></i> Pendientes</span>
+                        <span class="stat-label"><i data-lucide="package" aria-hidden="true"></i> Pendientes</span>
                         <span class="stat-value" id="stat-pendientes">0</span>
                     </div>
                     <div class="stat-item">
-                        <span class="stat-label"><i data-lucide="trending-up" style="width: 14px;"></i> Ventas (Mes)</span>
+                        <span class="stat-label"><i data-lucide="trending-up" aria-hidden="true"></i> Ventas (Mes)</span>
                         <span class="stat-value" id="stat-ventas">$0</span>
                     </div>
                     <div class="stat-item">
-                        <span class="stat-label"><i data-lucide="pie-chart" style="width: 14px;"></i> Ganancia (Mes)</span>
-                        <span class="stat-value" id="stat-ganancia" style="color: #4CAF50;">$0</span>
+                        <span class="stat-label"><i data-lucide="pie-chart" aria-hidden="true"></i> Ganancia (Mes)</span>
+                        <span class="stat-value stat-value-success" id="stat-ganancia">$0</span>
                     </div>
                     <div class="stat-item">
-                        <span class="stat-label"><i data-lucide="clock" style="width: 14px;"></i> A Cobrar</span>
-                        <span class="stat-value" id="stat-cobrar" style="color: #dc3545;">$0</span>
+                        <span class="stat-label"><i data-lucide="clock" aria-hidden="true"></i> A Cobrar</span>
+                        <span class="stat-value stat-value-danger" id="stat-cobrar">$0</span>
                     </div>
                 </div>
 
                 <div class="sidebar-dedication">Para Noe, Te amo.</div>
 
-                <button id="btn-logout" class="btn-text" style="width: 100%; justify-content: center; background: rgba(255,255,255,0.03); border-radius: 6px;">
-                    <i data-lucide="log-out"></i> Cerrar Sesión
+                <button type="button" id="btn-logout" class="btn-logout-sidebar">
+                    <i data-lucide="log-out" aria-hidden="true"></i>
+                    <span>Cerrar Sesión</span>
                 </button>
             </div>
         </aside>
 
         <!-- Contenido Principal -->
         <main class="main-content">
-            
+
+            <!-- Aviso discreto de migración de seguridad (solo si Apps Script aún no tiene el nuevo login) -->
+            <div id="auth-migration-banner" class="migration-banner hidden" role="status">
+                <div class="migration-banner-content">
+                    <i data-lucide="shield-alert" aria-hidden="true"></i>
+                    <span><strong>Seguridad en transición:</strong> falta pegar el snippet actualizado en Google Apps Script para habilitar tokens de sesión en el servidor.</span>
+                </div>
+                <button type="button" id="btn-dismiss-migration" class="btn-icon" aria-label="Ocultar aviso">
+                    <i data-lucide="x" aria-hidden="true"></i>
+                </button>
+            </div>
+
             <!-- Vista: Pedidos -->
-            <section id="view-pedidos" class="view-section active">
+            <section id="view-pedidos" class="view-section active" aria-labelledby="heading-pedidos">
                 <div class="section-header">
-                    <h2>Gestión de Pedidos</h2>
-                    <button class="btn-primary" onclick="mostrarCrearPedido()">
-                        <i data-lucide="plus"></i> Nuevo Pedido
+                    <div>
+                        <p class="section-kicker">Operaciones</p>
+                        <h2 id="heading-pedidos">Gestión de Pedidos</h2>
+                    </div>
+                    <button type="button" id="btn-nuevo-pedido" class="btn-primary">
+                        <i data-lucide="plus" aria-hidden="true"></i>
+                        <span>Nuevo Pedido</span>
                     </button>
                 </div>
-                
+
                 <div class="table-container">
-                    <table class="data-table" id="tabla-pedidos">
+                    <table class="data-table responsive-cards" id="tabla-pedidos">
                         <thead>
                             <tr>
                                 <th>N° Pedido</th>
@@ -109,76 +192,88 @@
                                 <th>Entrega</th>
                                 <th>Estado</th>
                                 <th>Total Venta</th>
+                                <th>Acciones</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <!-- Llenado dinámico -->
+                            <!-- Llenado dinámico seguro -->
                         </tbody>
                     </table>
-                    <div id="loading-pedidos" class="loading-indicator">Cargando pedidos...</div>
+                    <div id="loading-pedidos" class="loading-indicator hidden" role="status" aria-live="polite">
+                        <span class="spinner" aria-hidden="true"></span>
+                        <span>Cargando pedidos...</span>
+                    </div>
                 </div>
             </section>
 
             <!-- Vista: Clientes -->
-            <section id="view-clientes" class="view-section hidden">
-                <div class="section-header" style="flex-wrap: wrap; gap: 15px;">
-                    <h2 style="margin: 0;">Directorio de Clientes</h2>
-                    
-                    <div style="flex: 1; min-width: 200px; max-width: 400px; position: relative;">
-                        <i data-lucide="search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); width: 18px;"></i>
-                        <input type="text" id="filtro-clientes" oninput="filtrarClientes()" placeholder="Buscar por nombre, teléfono o ID..." style="width: 100%; padding: 10px 10px 10px 35px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 6px; color: white;">
+            <section id="view-clientes" class="view-section hidden" aria-labelledby="heading-clientes">
+                <div class="section-header section-header-toolbar">
+                    <div>
+                        <p class="section-kicker">Agenda</p>
+                        <h2 id="heading-clientes">Directorio de Clientes</h2>
                     </div>
 
-                    <div style="display: flex; gap: 10px;">
-                        <button class="btn-primary" onclick="openModal('modal-cliente')">
-                            <i data-lucide="user-plus"></i> Nuevo Cliente
-                        </button>
-                        <button class="btn-primary-dark" onclick="promptEditarCliente()">
-                            <i data-lucide="edit-2"></i> Editar Cliente
+                    <div class="search-input-wrap">
+                        <label for="filtro-clientes" class="sr-only">Buscar cliente</label>
+                        <i data-lucide="search" aria-hidden="true"></i>
+                        <input type="search" id="filtro-clientes" placeholder="Buscar por nombre, teléfono o ID...">
+                    </div>
+
+                    <div class="header-actions">
+                        <button type="button" id="btn-nuevo-cliente" class="btn-primary">
+                            <i data-lucide="user-plus" aria-hidden="true"></i>
+                            <span>Nuevo Cliente</span>
                         </button>
                     </div>
                 </div>
-                
+
                 <div class="table-container">
-                    <table class="data-table" id="tabla-clientes">
+                    <table class="data-table responsive-cards" id="tabla-clientes">
                         <thead>
                             <tr>
                                 <th>ID</th>
                                 <th>Nombre Completo</th>
                                 <th>Teléfono</th>
                                 <th>Dirección</th>
+                                <th>Acciones</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <!-- Llenado dinámico -->
+                            <!-- Llenado dinámico seguro -->
                         </tbody>
                     </table>
-                    <div id="loading-clientes" class="loading-indicator">Cargando clientes...</div>
+                    <div id="loading-clientes" class="loading-indicator hidden" role="status" aria-live="polite">
+                        <span class="spinner" aria-hidden="true"></span>
+                        <span>Cargando clientes...</span>
+                    </div>
                 </div>
             </section>
 
             <!-- Vista: Artículos -->
-            <section id="view-articulos" class="view-section hidden">
-                <div class="section-header" style="flex-wrap: wrap; gap: 15px;">
-                    <h2 style="margin: 0;">Catálogo de Artículos</h2>
-                    
-                    <div style="flex: 1; min-width: 200px; max-width: 400px; position: relative;">
-                        <i data-lucide="search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); width: 18px;"></i>
-                        <input type="text" id="filtro-articulos" oninput="filtrarArticulos()" placeholder="Buscar por código, marca o descripción..." style="width: 100%; padding: 10px 10px 10px 35px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 6px; color: white;">
+            <section id="view-articulos" class="view-section hidden" aria-labelledby="heading-articulos">
+                <div class="section-header section-header-toolbar">
+                    <div>
+                        <p class="section-kicker">Inventario</p>
+                        <h2 id="heading-articulos">Catálogo de Artículos</h2>
                     </div>
 
-                    <div style="display: flex; gap: 10px;">
-                        <button class="btn-primary" onclick="openModal('modal-articulo')">
-                            <i data-lucide="plus-circle"></i> Nuevo Artículo
-                        </button>
-                        <button class="btn-primary-dark" onclick="promptEditarArticulo()">
-                            <i data-lucide="edit-2"></i> Editar Artículo
+                    <div class="search-input-wrap">
+                        <label for="filtro-articulos" class="sr-only">Buscar artículo</label>
+                        <i data-lucide="search" aria-hidden="true"></i>
+                        <input type="search" id="filtro-articulos" placeholder="Buscar por código, marca o descripción...">
+                    </div>
+
+                    <div class="header-actions">
+                        <button type="button" id="btn-nuevo-articulo" class="btn-primary">
+                            <i data-lucide="plus-circle" aria-hidden="true"></i>
+                            <span>Nuevo Artículo</span>
                         </button>
                     </div>
                 </div>
-                
+
                 <div class="table-container">
-                    <table class="data-table" id="tabla-articulos">
+                    <table class="data-table responsive-cards" id="tabla-articulos">
                         <thead>
                             <tr>
                                 <th>Código</th>
@@ -188,79 +283,107 @@
                                 <th>Precio Venta</th>
                                 <th>Rent. ($)</th>
                                 <th>Rent. (%)</th>
+                                <th>Acciones</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <!-- Llenado dinámico -->
+                            <!-- Llenado dinámico seguro -->
                         </tbody>
                     </table>
-                    <div id="loading-articulos" class="loading-indicator">Cargando artículos...</div>
+                    <div id="loading-articulos" class="loading-indicator hidden" role="status" aria-live="polite">
+                        <span class="spinner" aria-hidden="true"></span>
+                        <span>Cargando artículos...</span>
+                    </div>
                 </div>
             </section>
 
-            <!-- Vista: Crear Nuevo Pedido (Pantalla Completa) -->
-            <section id="view-nuevo-pedido" class="view-section hidden">
+            <!-- Vista: Crear Nuevo Pedido -->
+            <section id="view-nuevo-pedido" class="view-section hidden" aria-labelledby="heading-nuevo-pedido">
                 <div class="section-header">
-                    <h2>Crear Nuevo Pedido</h2>
-                    <button class="btn-text" onclick="showView('view-pedidos')">
-                        <i data-lucide="arrow-left"></i> Volver a Pedidos
+                    <div>
+                        <p class="section-kicker">Pedidos</p>
+                        <h2 id="heading-nuevo-pedido">Crear Nuevo Pedido</h2>
+                    </div>
+                    <button type="button" id="btn-volver-pedidos" class="btn-secondary">
+                        <i data-lucide="arrow-left" aria-hidden="true"></i>
+                        <span>Volver a Pedidos</span>
                     </button>
                 </div>
-                
-                <form id="form-pedido" style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 30px; align-items: start;">
-                    
+
+                <form id="form-pedido" class="order-form-grid" novalidate>
+
                     <!-- Columna 1: Info Cliente -->
-                    <div style="background: var(--bg-card); padding: 25px; border-radius: 12px; border: 1px solid var(--border-color);">
-                        <h3 style="color: var(--primary-color); margin-bottom: 20px; font-family: 'Playfair Display', serif;">Datos Generales</h3>
-                        
+                    <div class="surface-card">
+                        <h3 class="card-title">Datos Generales</h3>
+
                         <div class="form-group">
-                            <label>Cliente</label>
-                            <div class="client-selector" style="display: flex; gap: 10px; align-items: stretch; width: 100%;">
-                                <input type="text" id="pedido-cliente" readonly placeholder="Ningún cliente seleccionado" required style="flex:1; cursor: pointer; background: rgba(255,255,255,0.05); margin: 0; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px; color: white;" onclick="openModal('modal-buscar-cliente')">
-                                <button type="button" class="btn-secondary" onclick="openModal('modal-buscar-cliente')" style="margin: 0; padding: 0 20px; white-space: nowrap;">
-                                    <i data-lucide="search"></i> Buscar
+                            <label for="pedido-cliente">Cliente</label>
+                            <div class="selector-row">
+                                <input type="text" id="pedido-cliente" readonly placeholder="Tocá para elegir clienta..." required>
+                                <button type="button" id="btn-abrir-buscar-cliente" class="btn-secondary">
+                                    <i data-lucide="search" aria-hidden="true"></i>
+                                    <span>Buscar</span>
                                 </button>
                             </div>
                         </div>
 
-                        <div class="form-group" style="margin-top: 20px;">
-                            <label>Fecha de Entrega Estimada</label>
-                            <input type="text" id="pedido-fecha-entrega" placeholder="Seleccionar fecha..." required style="width: 100%; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 6px; color: white;">
+                        <div class="form-group">
+                            <label for="pedido-fecha-entrega">Fecha de Entrega Estimada</label>
+                            <input type="text" id="pedido-fecha-entrega" placeholder="Seleccionar fecha..." required>
                         </div>
                     </div>
 
                     <!-- Columna 2: Artículos -->
-                    <div style="background: var(--bg-card); padding: 25px; border-radius: 12px; border: 1px solid var(--border-color);">
-                        <h3 style="color: var(--primary-color); margin-bottom: 20px; font-family: 'Playfair Display', serif;">Artículos del Pedido</h3>
-                        
-                        <div class="add-item-bar" style="display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px; margin-bottom: 20px;">
-                            <div class="client-selector" style="display: flex; gap: 10px; align-items: stretch; width: 100%;">
-                                <input type="text" id="item-search" readonly placeholder="Ningún artículo..." style="flex:1; cursor: pointer; background: rgba(255,255,255,0.05); text-overflow: ellipsis; margin: 0; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px; color: white;" onclick="openModal('modal-buscar-articulo')">
-                                <button type="button" class="btn-secondary" onclick="openModal('modal-buscar-articulo')" style="margin: 0; padding: 0 20px; white-space: nowrap;">
-                                    <i data-lucide="search"></i> Buscar
+                    <div class="surface-card">
+                        <h3 class="card-title">Artículos del Pedido</h3>
+
+                        <div class="add-item-bar">
+                            <div class="form-group no-margin">
+                                <label for="item-search">Artículo</label>
+                                <div class="selector-row">
+                                    <input type="text" id="item-search" readonly placeholder="Tocá para buscar un artículo...">
+                                    <button type="button" id="btn-abrir-buscar-articulo" class="btn-secondary">
+                                        <i data-lucide="search" aria-hidden="true"></i>
+                                        <span>Buscar</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="add-item-qty-row">
+                                <div class="qty-field">
+                                    <label for="item-qty">Cantidad</label>
+                                    <input type="text" inputmode="numeric" pattern="[0-9]*" id="item-qty" placeholder="1" value="1">
+                                </div>
+                                <button type="button" id="btn-agregar-item" class="btn-primary">
+                                    <i data-lucide="plus" aria-hidden="true"></i>
+                                    <span>Agregar Artículo</span>
                                 </button>
                             </div>
-                            <div style="display: flex; gap: 10px; align-items: stretch; justify-content: flex-end; width: 100%;">
-                                <label style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0; display: flex; align-items: center;">Cantidad:</label>
-                                <input type="text" inputmode="numeric" pattern="[0-9]*" id="item-qty" placeholder="Cant." value="0" style="width: 80px; padding: 0 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 6px; color: white; margin: 0; text-align: center;">
-                                <button type="button" class="btn-primary" onclick="addOrderItem()" style="margin: 0; padding: 10px 20px;">Agregar Artículo</button>
+                        </div>
+
+                        <div class="order-items-list" id="order-items-list">
+                            <div class="empty-items-msg">Aún no has agregado artículos.</div>
+                        </div>
+
+                        <div class="order-totals">
+                            <div class="total-row">
+                                <span>Total Venta</span>
+                                <strong id="total-venta-calc">$0</strong>
+                            </div>
+                            <div class="total-row">
+                                <span>Total Costo</span>
+                                <span id="total-costo-calc">$0</span>
+                            </div>
+                            <div class="total-row gain">
+                                <span>Ganancia Estimada</span>
+                                <strong id="total-ganancia-calc">$0</strong>
                             </div>
                         </div>
 
-                        <div class="order-items-list" id="order-items-list" style="min-height: 200px; max-height: 400px; overflow-y: auto; padding-right: 10px;">
-                            <!-- Items agregados irán aquí -->
-                            <div class="empty-items-msg" style="text-align: center; color: rgba(255,255,255,0.3); padding: 40px 0;">Aún no has agregado artículos.</div>
-                        </div>
-
-                        <div class="order-totals" style="border-top: 1px dashed rgba(255,255,255,0.2); padding-top: 20px; margin-top: 20px;">
-                            <div class="total-row" style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 1rem; color: var(--text-secondary);"><span>Total Venta:</span> <strong id="total-venta-calc" style="color: white; font-size: 1.2rem;">$0</strong></div>
-                            <div class="total-row" style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 1rem; color: var(--text-secondary);"><span>Total Costo:</span> <span id="total-costo-calc" style="color: white; font-size: 1.2rem;">$0</span></div>
-                            <div class="total-row gain" style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 1rem; color: #28a745;"><span>Ganancia Est.:</span> <strong id="total-ganancia-calc" style="font-size: 1.2rem;">$0</strong></div>
-                        </div>
-
-                        <div style="margin-top: 30px; text-align: right;">
-                            <button type="button" class="btn-primary" onclick="submitPedido()" style="font-size: 1.1rem; padding: 12px 30px;">
-                                <i data-lucide="check"></i> Finalizar Pedido
+                        <div class="order-submit-row">
+                            <button type="button" id="btn-submit-pedido" class="btn-primary btn-lg">
+                                <i data-lucide="check" aria-hidden="true"></i>
+                                <span>Finalizar Pedido</span>
                             </button>
                         </div>
                     </div>
@@ -268,12 +391,15 @@
             </section>
 
             <!-- Vista: Cobranzas y Pagos -->
-            <section id="view-pagos" class="view-section hidden">
+            <section id="view-pagos" class="view-section hidden" aria-labelledby="heading-pagos">
                 <div class="section-header">
-                    <h2>Gestión de Cobranzas</h2>
+                    <div>
+                        <p class="section-kicker">Finanzas</p>
+                        <h2 id="heading-pagos">Gestión de Cobranzas</h2>
+                    </div>
                 </div>
                 <div class="table-container">
-                    <table class="data-table" id="tabla-cobranzas">
+                    <table class="data-table responsive-cards" id="tabla-cobranzas">
                         <thead>
                             <tr>
                                 <th>N° Pedido</th>
@@ -286,75 +412,104 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <!-- Llenado dinámico -->
+                            <!-- Llenado dinámico seguro -->
                         </tbody>
                     </table>
+                    <div id="loading-pagos" class="loading-indicator hidden" role="status" aria-live="polite">
+                        <span class="spinner" aria-hidden="true"></span>
+                        <span>Cargando cobranzas...</span>
+                    </div>
                 </div>
             </section>
 
         </main>
 
-        <!-- Los modales siguen aquí -->
+        <!-- Barra de Navegación Inferior Móvil (visible <= 900px) -->
+        <nav class="mobile-bottom-nav" aria-label="Navegación móvil">
+            <button type="button" class="mobile-nav-item active" data-target="view-pedidos">
+                <i data-lucide="shopping-bag" aria-hidden="true"></i>
+                <span>Pedidos</span>
+            </button>
+            <button type="button" class="mobile-nav-item" data-target="view-clientes">
+                <i data-lucide="users" aria-hidden="true"></i>
+                <span>Clientes</span>
+            </button>
+            <button type="button" class="mobile-nav-item" data-target="view-articulos">
+                <i data-lucide="package" aria-hidden="true"></i>
+                <span>Artículos</span>
+            </button>
+            <button type="button" class="mobile-nav-item" data-target="view-pagos">
+                <i data-lucide="wallet" aria-hidden="true"></i>
+                <span>Cobranzas</span>
+            </button>
+        </nav>
 
-        <!-- Modal (Panel superpuesto): Nuevo Cliente Rápido -->
-        <div id="modal-cliente" class="modal-overlay hidden">
+        <!-- ================= MODALES ================= -->
+
+        <!-- Modal: Nuevo / Editar Cliente -->
+        <div id="modal-cliente" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-cliente-title">
             <div class="modal-box">
                 <div class="modal-header">
-                    <h3>Crear Nuevo Cliente</h3>
-                    <button class="btn-icon" onclick="closeModal('modal-cliente')"><i data-lucide="x"></i></button>
+                    <h3 id="modal-cliente-title">Crear Nuevo Cliente</h3>
+                    <button type="button" class="btn-icon" data-close-modal="modal-cliente" aria-label="Cerrar modal">
+                        <i data-lucide="x" aria-hidden="true"></i>
+                    </button>
                 </div>
                 <div class="modal-body">
-                    <form id="form-cliente">
+                    <form id="form-cliente" novalidate>
                         <div class="form-group">
-                            <label>ID del Cliente (Autogenerado)</label>
-                            <input type="text" id="cli-id" readonly style="background: rgba(255,255,255,0.05); color: #888; cursor: not-allowed; border: 1px solid var(--border-color);">
+                            <label for="cli-id">ID del Cliente (Autogenerado)</label>
+                            <input type="text" id="cli-id" readonly class="input-readonly">
                         </div>
                         <div class="form-group">
-                            <label>Nombre Completo</label>
-                            <input type="text" id="cli-nombre" required>
+                            <label for="cli-nombre">Nombre Completo</label>
+                            <input type="text" id="cli-nombre" required autocomplete="name">
                         </div>
                         <div class="form-group">
-                            <label>Teléfono</label>
-                            <input type="text" id="cli-telefono" required>
+                            <label for="cli-telefono">Teléfono (WhatsApp)</label>
+                            <input type="tel" id="cli-telefono" required placeholder="Ej: 11 5555-1234" autocomplete="tel">
                         </div>
                         <div class="form-group">
-                            <label>Dirección</label>
-                            <input type="text" id="cli-direccion">
+                            <label for="cli-direccion">Dirección</label>
+                            <input type="text" id="cli-direccion" autocomplete="street-address">
                         </div>
                         <div class="form-group">
-                            <label>Notas</label>
-                            <input type="text" id="cli-notas">
+                            <label for="cli-notas">Notas</label>
+                            <input type="text" id="cli-notas" placeholder="Opcional">
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn-text" onclick="closeModal('modal-cliente')">Cancelar</button>
-                    <button type="button" class="btn-primary" onclick="submitCliente()">Guardar Cliente</button>
+                    <button type="button" class="btn-text" data-close-modal="modal-cliente">Cancelar</button>
+                    <button type="button" id="btn-submit-cliente" class="btn-primary">Guardar Cliente</button>
                 </div>
             </div>
         </div>
 
-        <!-- Modal (Panel superpuesto): Nuevo Artículo Rápido -->
-        <div id="modal-articulo" class="modal-overlay hidden">
+        <!-- Modal: Nuevo / Editar Artículo -->
+        <div id="modal-articulo" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-articulo-title">
             <div class="modal-box">
                 <div class="modal-header">
-                    <h3>Crear Nuevo Artículo</h3>
-                    <button class="btn-icon" onclick="closeModal('modal-articulo')"><i data-lucide="x"></i></button>
+                    <h3 id="modal-articulo-title">Crear Nuevo Artículo</h3>
+                    <button type="button" class="btn-icon" data-close-modal="modal-articulo" aria-label="Cerrar modal">
+                        <i data-lucide="x" aria-hidden="true"></i>
+                    </button>
                 </div>
                 <div class="modal-body">
-                    <form id="form-articulo">
+                    <form id="form-articulo" novalidate>
                         <div class="form-group">
-                            <label>Código (ID único)</label>
+                            <label for="art-codigo">Código (ID único)</label>
                             <input type="text" id="art-codigo" required>
                         </div>
                         <div class="form-group">
-                            <label>Marca</label>
+                            <label for="art-marca">Marca</label>
                             <select id="art-marca" required>
                                 <option value="AVON">AVON</option>
                                 <option value="NATURA">NATURA</option>
                                 <option value="BAGUÉS">BAGUÉS</option>
                                 <option value="MILLANEL">MILLANEL</option>
                                 <option value="GIGOT">GIGOT</option>
+                                <option value="AMODIL">AMODIL</option>
                                 <option value="ALL BEAUTY">ALL BEAUTY</option>
                                 <option value="MONIQUE ARNOLD">MONIQUE ARNOLD</option>
                                 <option value="ARBELL">ARBELL</option>
@@ -363,119 +518,132 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <label>Descripción del Producto</label>
+                            <label for="art-descripcion">Descripción del Producto</label>
                             <input type="text" id="art-descripcion" required>
                         </div>
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Precio Costo ($)</label>
-                                <input type="number" id="art-costo" required min="0" step="0.01">
+                                <label for="art-costo">Precio Costo ($)</label>
+                                <input type="number" id="art-costo" required min="0" step="0.01" inputmode="decimal">
                             </div>
                             <div class="form-group">
-                                <label>Precio Venta ($)</label>
-                                <input type="number" id="art-venta" required min="0" step="0.01">
+                                <label for="art-venta">Precio Venta ($)</label>
+                                <input type="number" id="art-venta" required min="0" step="0.01" inputmode="decimal">
                             </div>
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn-text" onclick="closeModal('modal-articulo')">Cancelar</button>
-                    <button type="button" class="btn-primary" onclick="submitArticulo()">Guardar Artículo</button>
+                    <button type="button" class="btn-text" data-close-modal="modal-articulo">Cancelar</button>
+                    <button type="button" id="btn-submit-articulo" class="btn-primary">Guardar Artículo</button>
                 </div>
             </div>
         </div>
 
-        <!-- Modal (Panel superpuesto): Buscar Cliente -->
-        <div id="modal-buscar-cliente" class="modal-overlay hidden">
-            <div class="modal-box" style="max-width: 650px;">
+        <!-- Modal: Buscar Cliente -->
+        <div id="modal-buscar-cliente" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-buscar-cliente-title">
+            <div class="modal-box modal-box-lg">
                 <div class="modal-header">
-                    <h3>Seleccionar Cliente</h3>
-                    <button class="btn-icon" onclick="closeModal('modal-buscar-cliente')"><i data-lucide="x"></i></button>
+                    <h3 id="modal-buscar-cliente-title">Seleccionar Cliente</h3>
+                    <button type="button" class="btn-icon" data-close-modal="modal-buscar-cliente" aria-label="Cerrar modal">
+                        <i data-lucide="x" aria-hidden="true"></i>
+                    </button>
                 </div>
-                <div class="modal-body" style="display: flex; flex-direction: column; gap: 15px; height: 60vh;">
-                    <div class="search-bar">
-                        <input type="text" id="buscador-clientes-modal" placeholder="Buscar por ID, nombre o teléfono..." style="width:100%; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 6px; color: white; font-family: 'Poppins', sans-serif;">
+                <div class="modal-body modal-body-scroll">
+                    <div class="search-input-wrap search-full">
+                        <label for="buscador-clientes-modal" class="sr-only">Buscar cliente</label>
+                        <i data-lucide="search" aria-hidden="true"></i>
+                        <input type="search" id="buscador-clientes-modal" placeholder="Buscar por ID, nombre o teléfono...">
                     </div>
-                    <div class="table-container" style="flex: 1; overflow-y: auto;">
-                        <table class="data-table" id="tabla-modal-clientes">
+                    <div class="table-container modal-table-wrap">
+                        <table class="data-table responsive-cards" id="tabla-modal-clientes">
                             <thead>
                                 <tr>
                                     <th>ID</th>
                                     <th>Nombre</th>
                                     <th>Teléfono</th>
-                                    <th style="width: 100px;"></th>
+                                    <th>Acción</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <!-- Llenado dinámico -->
+                                <!-- Llenado dinámico seguro -->
                             </tbody>
                         </table>
                     </div>
                 </div>
-                <div class="modal-footer" style="justify-content: space-between;">
-                    <button type="button" class="btn-primary" onclick="closeModal('modal-buscar-cliente'); openModal('modal-cliente')">
-                        <i data-lucide="user-plus"></i> Crear Nuevo Cliente
+                <div class="modal-footer modal-footer-between">
+                    <button type="button" id="btn-crear-cliente-desde-buscador" class="btn-primary">
+                        <i data-lucide="user-plus" aria-hidden="true"></i>
+                        <span>Crear Nuevo Cliente</span>
                     </button>
-                    <button class="btn-text" onclick="closeModal('modal-buscar-cliente')">Cancelar</button>
+                    <button type="button" class="btn-text" data-close-modal="modal-buscar-cliente">Cancelar</button>
                 </div>
             </div>
         </div>
 
-        <!-- Modal (Panel superpuesto): Buscar Artículo -->
-        <div id="modal-buscar-articulo" class="modal-overlay hidden">
-            <div class="modal-box" style="max-width: 750px;">
+        <!-- Modal: Buscar Artículo -->
+        <div id="modal-buscar-articulo" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-buscar-articulo-title">
+            <div class="modal-box modal-box-xl">
                 <div class="modal-header">
-                    <h3>Seleccionar Artículo</h3>
-                    <button class="btn-icon" onclick="closeModal('modal-buscar-articulo')"><i data-lucide="x"></i></button>
+                    <h3 id="modal-buscar-articulo-title">Seleccionar Artículo</h3>
+                    <button type="button" class="btn-icon" data-close-modal="modal-buscar-articulo" aria-label="Cerrar modal">
+                        <i data-lucide="x" aria-hidden="true"></i>
+                    </button>
                 </div>
-                <div class="modal-body" style="display: flex; flex-direction: column; gap: 15px; height: 60vh;">
-                    <div class="search-bar">
-                        <input type="text" id="buscador-articulos-modal" placeholder="Buscar por código, marca o descripción..." style="width:100%; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 6px; color: white; font-family: 'Poppins', sans-serif;">
+                <div class="modal-body modal-body-scroll">
+                    <div class="search-input-wrap search-full">
+                        <label for="buscador-articulos-modal" class="sr-only">Buscar artículo</label>
+                        <i data-lucide="search" aria-hidden="true"></i>
+                        <input type="search" id="buscador-articulos-modal" placeholder="Buscar por código, marca o descripción...">
                     </div>
-                    <div class="table-container" style="flex: 1; overflow-y: auto;">
-                        <table class="data-table" id="tabla-modal-articulos">
+                    <div class="table-container modal-table-wrap">
+                        <table class="data-table responsive-cards" id="tabla-modal-articulos">
                             <thead>
                                 <tr>
                                     <th>Código</th>
                                     <th>Marca</th>
                                     <th>Descripción</th>
                                     <th>Precio</th>
-                                    <th style="width: 100px;"></th>
+                                    <th>Acción</th>
                                 </tr>
                             </thead>
                             <tbody>
+                                <!-- Llenado dinámico seguro -->
                             </tbody>
                         </table>
                     </div>
                 </div>
-                <div class="modal-footer" style="justify-content: space-between;">
-                    <button type="button" class="btn-primary" onclick="closeModal('modal-buscar-articulo'); openModal('modal-articulo')">
-                        <i data-lucide="plus-circle"></i> Crear Nuevo Artículo
+                <div class="modal-footer modal-footer-between">
+                    <button type="button" id="btn-crear-articulo-desde-buscador" class="btn-primary">
+                        <i data-lucide="plus-circle" aria-hidden="true"></i>
+                        <span>Crear Nuevo Artículo</span>
                     </button>
-                    <button class="btn-text" onclick="closeModal('modal-buscar-articulo')">Cancelar</button>
+                    <button type="button" class="btn-text" data-close-modal="modal-buscar-articulo">Cancelar</button>
                 </div>
             </div>
         </div>
 
-        <!-- Modal (Panel superpuesto): Registrar Pago -->
-        <div id="modal-pago" class="modal-overlay hidden">
+        <!-- Modal: Registrar Pago -->
+        <div id="modal-pago" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-pago-title">
             <div class="modal-box">
                 <div class="modal-header">
-                    <h3>Registrar Pago</h3>
-                    <button class="btn-icon" onclick="closeModal('modal-pago')"><i data-lucide="x"></i></button>
+                    <h3 id="modal-pago-title">Registrar Pago</h3>
+                    <button type="button" class="btn-icon" data-close-modal="modal-pago" aria-label="Cerrar modal">
+                        <i data-lucide="x" aria-hidden="true"></i>
+                    </button>
                 </div>
                 <div class="modal-body">
-                    <form id="form-pago">
+                    <form id="form-pago" novalidate>
                         <div class="form-group">
-                            <label>N° de Pedido</label>
-                            <input type="text" id="pago-pedido" readonly style="background: rgba(255,255,255,0.05); color: var(--primary-color); font-weight: bold;">
+                            <label for="pago-pedido">N° de Pedido</label>
+                            <input type="text" id="pago-pedido" readonly class="input-readonly input-accent">
                         </div>
                         <div class="form-group">
-                            <label>Monto Entregado ($)</label>
-                            <input type="number" id="pago-monto" required min="1">
+                            <label for="pago-monto">Monto Entregado ($)</label>
+                            <input type="number" id="pago-monto" required min="1" step="0.01" inputmode="decimal">
                         </div>
                         <div class="form-group">
-                            <label>Método de Pago</label>
+                            <label for="pago-metodo">Método de Pago</label>
                             <select id="pago-metodo" required>
                                 <option value="Efectivo">Efectivo</option>
                                 <option value="Transferencia">Transferencia</option>
@@ -484,50 +652,86 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <label>Notas / Referencia</label>
+                            <label for="pago-notas">Notas / Referencia</label>
                             <input type="text" id="pago-notas" placeholder="Opcional (Ej: Transf. banco Galicia)">
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn-text" onclick="closeModal('modal-pago')">Cancelar</button>
-                    <button type="button" class="btn-primary" onclick="submitPago()">Confirmar Pago</button>
+                    <button type="button" class="btn-text" data-close-modal="modal-pago">Cancelar</button>
+                    <button type="button" id="btn-submit-pago" class="btn-primary">Confirmar Pago</button>
                 </div>
             </div>
         </div>
 
-        <!-- Modal (Panel superpuesto): Ver Historial de Pagos -->
-        <div id="modal-ver-pagos" class="modal-overlay hidden">
-            <div class="modal-box" style="max-width: 600px;">
+        <!-- Modal: Ver Historial de Pagos -->
+        <div id="modal-ver-pagos" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-ver-pagos-title">
+            <div class="modal-box modal-box-lg">
                 <div class="modal-header">
-                    <h3>Historial de Pagos <span id="historial-pago-titulo" style="color:var(--primary-color)"></span></h3>
-                    <button class="btn-icon" onclick="closeModal('modal-ver-pagos')"><i data-lucide="x"></i></button>
+                    <h3 id="modal-ver-pagos-title">Historial de Pagos <span id="historial-pago-titulo" class="accent-text"></span></h3>
+                    <button type="button" class="btn-icon" data-close-modal="modal-ver-pagos" aria-label="Cerrar modal">
+                        <i data-lucide="x" aria-hidden="true"></i>
+                    </button>
                 </div>
-                <div class="modal-body" style="max-height: 400px; overflow-y: auto;">
-                    <table class="data-table" id="tabla-historial-pagos">
-                        <thead>
-                            <tr>
-                                <th>Fecha</th>
-                                <th>Monto</th>
-                                <th>Método</th>
-                                <th>Notas</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <!-- Llenado dinámico -->
-                        </tbody>
-                    </table>
+                <div class="modal-body modal-body-scroll">
+                    <div class="table-container modal-table-wrap">
+                        <table class="data-table responsive-cards" id="tabla-historial-pagos">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Monto</th>
+                                    <th>Método</th>
+                                    <th>Notas</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Llenado dinámico seguro -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn-primary" onclick="closeModal('modal-ver-pagos')">Cerrar</button>
+                    <button type="button" class="btn-primary" data-close-modal="modal-ver-pagos">Cerrar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal: Detalle de Pedido + WhatsApp -->
+        <div id="modal-detalle-pedido" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-detalle-pedido-title">
+            <div class="modal-box modal-box-lg">
+                <div class="modal-header">
+                    <h3 id="modal-detalle-pedido-title">Detalle del Pedido <span id="detalle-pedido-numero" class="accent-text"></span></h3>
+                    <button type="button" class="btn-icon" data-close-modal="modal-detalle-pedido" aria-label="Cerrar modal">
+                        <i data-lucide="x" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="modal-body modal-body-scroll">
+                    <div id="detalle-pedido-meta" class="detail-meta-grid">
+                        <!-- Llenado dinámico seguro -->
+                    </div>
+
+                    <div class="detail-items-block">
+                        <h4 class="detail-subheading">Artículos incluidos</h4>
+                        <div id="detalle-pedido-items" class="detail-items-list">
+                            <!-- Llenado dinámico seguro -->
+                        </div>
+                    </div>
+
+                    <div id="detalle-pedido-resumen" class="order-totals detail-totals">
+                        <!-- Llenado dinámico seguro -->
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-between">
+                    <a id="btn-enviar-whatsapp-pedido" href="#" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
+                        <i data-lucide="message-circle" aria-hidden="true"></i>
+                        <span>Enviar resumen por WhatsApp</span>
+                    </a>
+                    <button type="button" class="btn-text" data-close-modal="modal-detalle-pedido">Cerrar</button>
                 </div>
             </div>
         </div>
 
     </div>
-
-    <!-- Script de configuración inicial y lógica de la app -->
-    <script src="admin.js?v=1.0"></script>
 </body>
 </html>

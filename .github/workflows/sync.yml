@@ -2,15 +2,14 @@ name: Sincronización Diaria de Catálogos
 
 on:
   schedule:
-    - cron: '0 0 * * *' # Se ejecuta todos los días a la medianoche
+    - cron: '0 0 * * *' # Se ejecuta todos los días a la medianoche UTC
   workflow_dispatch: # Permite ejecutarlo manualmente desde GitHub
 
-# Otorgar permisos de escritura para que el workflow pueda hacer git push
 permissions:
   contents: write
 
 jobs:
-  build:
+  sync-catalogs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout del código
@@ -21,13 +20,13 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Ejecutar Robot de Sincronización
+      - name: Sincronizar catálogos desde Google Drive
         run: node sync_catalogs.js
 
-      - name: Guardar cambios
+      - name: Guardar cambios si hubo actualizaciones
         run: |
-          git config --global user.name 'Victoria Bot'
-          git config --global user.email 'bot@victoria.com'
+          git config user.name "Vittoria Bot"
+          git config user.email "bot@vittoria.goto10.com.ar"
           git add catalogs.json
-          git diff --quiet && git diff --staged --quiet || git commit -m "Actualización automática de catálogos"
+          git diff --quiet && git diff --staged --quiet || git commit -m "chore: actualización automática de catálogos"
           git push

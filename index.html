@@ -2,89 +2,202 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Evitar caché en navegadores móviles -->
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-    <title>Vittoria | Belleza & Fragancias</title>
-    <link rel="stylesheet" href="styles.css?v=6.0">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
-</head>
-<body>
-    <!-- Pantalla de Bienvenida (Splash Screen) -->
-    <div id="splash-overlay">
-        <img src="vittoria_premium_logo_1778113391456.png" class="splash-logo" alt="Vittoria Logo">
-        <div class="loader-bar-container">
-            <div class="loader-bar"></div>
-        </div>
-    </div>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Vittoria | Catálogos Digitales · Perfumería &amp; Cosmética</title>
+    <meta name="description" content="Explorá los catálogos digitales vigentes y ofertas especiales de Vittoria en perfumería, cosmética y belleza. Hacé tu pedido directo por WhatsApp.">
+    <link rel="canonical" href="https://vittoria.goto10.com.ar/">
+    <meta name="theme-color" content="#FAF6F1">
 
+    <!-- Open Graph / WhatsApp / Redes Sociales -->
+    <meta property="og:title" content="Vittoria | Catálogos Digitales &amp; Ofertas Especiales">
+    <meta property="og:description" content="Descubrí todos los catálogos digitales vigentes y promociones especiales de Vittoria. Hacé tu pedido rápido por WhatsApp.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://vittoria.goto10.com.ar/">
+    <meta property="og:locale" content="es_AR">
+    <meta property="og:site_name" content="Vittoria">
+    <meta property="og:image" content="https://vittoria.goto10.com.ar/assets/og-vittoria.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Vittoria — Catálogos Digitales y Ofertas Especiales">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Vittoria | Catálogos Digitales &amp; Ofertas Especiales">
+    <meta name="twitter:description" content="Catálogos digitales vigentes de perfumería y cosmética. Pedí directo por WhatsApp.">
+    <meta name="twitter:image" content="https://vittoria.goto10.com.ar/assets/og-vittoria.jpg">
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+
+    <!-- Tipografías -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="styles.css?v=7.0">
+</head>
+<body class="home-page">
     <div class="container">
-        <header>
-            <div class="brand-badge">Nueva Temporada</div>
-            <h1 class="brand-logo">Vittoria</h1>
-            <p class="brand-subtitle">Belleza & Fragancias</p>
+        <header class="site-header">
+            <h1 class="sr-only">Vittoria — Catálogos Digitales de Perfumería y Cosmética</h1>
+            <div class="brand-logo-wrap">
+                <img
+                    src="assets/logo-vittoria.webp"
+                    alt="Vittoria — Perfumería y Cosmética"
+                    width="520"
+                    height="340"
+                    class="brand-logo-img"
+                    decoding="async"
+                    fetchpriority="high"
+                >
+            </div>
+            <div class="brand-divider" aria-hidden="true">
+                <span class="brand-divider-dot"></span>
+            </div>
+            <p class="brand-subtitle">Catálogos Digitales · Perfumería &amp; Cosmética</p>
         </header>
 
         <main>
-
-            <div id="catalog-list" class="catalog-grid">
-                <!-- Los catálogos se cargarán dinámicamente aquí -->
-                <div class="loading-state" style="text-align: center; padding: 40px; color: var(--text-secondary);">
-                    Cargando catálogos...
+            <section class="catalog-section" aria-label="Catálogos y ofertas vigentes">
+                <div id="catalog-list" class="catalog-grid" aria-live="polite">
+                    <!-- Skeletons instantáneos reemplazados al cargar catalogs.json -->
+                    <div class="skeleton-card skeleton-card--featured" aria-hidden="true">
+                        <div class="skeleton-lines">
+                            <div class="skeleton-block skeleton-line-sm"></div>
+                            <div class="skeleton-block skeleton-line-lg"></div>
+                        </div>
+                        <div class="skeleton-block skeleton-circle"></div>
+                    </div>
+                    <div class="skeleton-card" aria-hidden="true">
+                        <div class="skeleton-block skeleton-avatar"></div>
+                        <div class="skeleton-lines">
+                            <div class="skeleton-block skeleton-line-lg"></div>
+                            <div class="skeleton-block skeleton-line-sm"></div>
+                        </div>
+                        <div class="skeleton-block skeleton-circle"></div>
+                    </div>
+                    <div class="skeleton-card" aria-hidden="true">
+                        <div class="skeleton-block skeleton-avatar"></div>
+                        <div class="skeleton-lines">
+                            <div class="skeleton-block skeleton-line-lg"></div>
+                            <div class="skeleton-block skeleton-line-sm"></div>
+                        </div>
+                        <div class="skeleton-block skeleton-circle"></div>
+                    </div>
+                    <div class="skeleton-card" aria-hidden="true">
+                        <div class="skeleton-block skeleton-avatar"></div>
+                        <div class="skeleton-lines">
+                            <div class="skeleton-block skeleton-line-lg"></div>
+                            <div class="skeleton-block skeleton-line-sm"></div>
+                        </div>
+                        <div class="skeleton-block skeleton-circle"></div>
+                    </div>
+                    <div class="skeleton-card" aria-hidden="true">
+                        <div class="skeleton-block skeleton-avatar"></div>
+                        <div class="skeleton-lines">
+                            <div class="skeleton-block skeleton-line-lg"></div>
+                            <div class="skeleton-block skeleton-line-sm"></div>
+                        </div>
+                        <div class="skeleton-block skeleton-circle"></div>
+                    </div>
                 </div>
-            </div>
+            </section>
 
-            <div class="order-section">
-                <p style="margin-bottom: 15px; font-size: 0.9rem; color: var(--text-secondary);">
-                    ¿Lista para hacer un pedido?
+            <section class="order-section" id="order-section" aria-labelledby="order-title">
+                <h2 id="order-title" class="order-title">¿Lista para hacer tu pedido?</h2>
+                <p class="order-subtitle">
+                    Escribinos por WhatsApp con los códigos o productos que te gustaron y coordinamos tu entrega.
                 </p>
-                <a href="https://wa.me/5491134920111?text=Hola%20Victoria,%20vengo%20de%20tu%20web%20y%20me%20gustar%C3%ADa%20hacer%20un%20pedido." class="btn-whatsapp" id="whatsapp-btn">
-                    <i data-lucide="message-circle"></i>
-                    Enviar Pedido por WhatsApp
+                <a
+                    href="https://wa.me/5491134920111?text=Hola!%20Vengo%20de%20la%20web%20de%20Vittoria%20y%20me%20gustar%C3%ADa%20hacer%20un%20pedido."
+                    class="btn-whatsapp"
+                    id="whatsapp-btn"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                    </svg>
+                    <span>Enviar pedido por WhatsApp</span>
                 </a>
-            </div>
+            </section>
         </main>
 
-        <footer>
-            <p>© 2026 Vittoria - Todos los derechos reservados</p>
-            <p style="margin-top: 5px; opacity: 0.5;">Powered by Goto10.com.ar</p>
+        <footer class="site-footer" id="site-footer">
+            <p>© 2026 Vittoria · Todos los derechos reservados</p>
+            <p class="site-footer-credit">Powered by Goto10.com.ar</p>
         </footer>
     </div>
 
-    <!-- Botón Flotante de WhatsApp (Premium UI/UX) -->
-    <a href="https://wa.me/5491134920111?text=Hola%20Victoria,%20vengo%20de%20tu%20web%20y%20me%20gustar%C3%ADa%20hacer%20un%20pedido." class="whatsapp-float" id="whatsapp-float-btn" target="_blank" aria-label="Enviar un mensaje directo por WhatsApp">
-        <i data-lucide="message-circle"></i>
+    <!-- Botón Flotante de WhatsApp (se oculta automáticamente al llegar a la sección de pedido) -->
+    <a
+        href="https://wa.me/5491134920111?text=Hola!%20Vengo%20de%20la%20web%20de%20Vittoria%20y%20me%20gustar%C3%ADa%20hacer%20un%20pedido."
+        class="whatsapp-float"
+        id="whatsapp-float-btn"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Hacer un pedido por WhatsApp"
+    >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+        </svg>
     </a>
 
-    <!-- Modal del Visor de Catálogos (Premium UX/UI) -->
-    <div id="catalog-modal" class="catalog-modal" aria-hidden="true" role="dialog">
+    <!-- Modal del Visor de Catálogos -->
+    <div
+        id="catalog-modal"
+        class="catalog-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-catalog-title"
+        aria-hidden="true"
+    >
         <div class="modal-header">
             <h2 id="modal-catalog-title">Catálogo</h2>
-            <button class="btn-close-modal" id="close-modal-btn" aria-label="Cerrar visor de catálogo">
-                <i data-lucide="x"></i>
+            <button
+                type="button"
+                class="btn-close-modal"
+                id="close-modal-btn"
+                aria-label="Cerrar visor de catálogo"
+            >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
             </button>
         </div>
         <div class="modal-body">
-            <div id="modal-loader" class="modal-loader">
-                <div class="spinner"></div>
+            <div id="modal-loader" class="modal-loader" role="status" aria-live="polite">
+                <div class="spinner" aria-hidden="true"></div>
                 <p>Cargando catálogo...</p>
             </div>
-            <iframe id="catalog-iframe" src="" frameborder="0" allow="autoplay"></iframe>
+            <iframe
+                id="catalog-iframe"
+                title="Visor de catálogo digital"
+                allow="autoplay"
+            ></iframe>
         </div>
         <div class="modal-footer">
-            <a id="modal-external-link" href="#" target="_blank" class="btn-external" aria-label="Ver el catálogo en pantalla completa en una nueva pestaña">
-                <i data-lucide="external-link"></i> Abrir pantalla completa
+            <a
+                id="modal-external-link"
+                href="https://vittoria.goto10.com.ar/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-external"
+                aria-label="Abrir catálogo en pantalla completa en una nueva pestaña"
+            >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                    <polyline points="15 3 21 3 21 9"/>
+                    <line x1="10" y1="14" x2="21" y2="3"/>
+                </svg>
+                <span>Abrir en pantalla completa</span>
             </a>
         </div>
     </div>
 
-    <script src="app.js?v=6.0"></script>
-    <script>
-        // Inicializar iconos de Lucide
-        lucide.createIcons();
-    </script>
+    <script src="app.js?v=7.0" defer></script>
 </body>
 </html>

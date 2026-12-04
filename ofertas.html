@@ -2,326 +2,453 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Vittoria | Ofertas Especiales</title>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
-    <style>
-        :root {
-            --primary-color: #d4af37;
-            --bg-color: #050505;
-        }
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Ofertas Especiales | Vittoria</title>
+    <meta name="description" content="Mirá el folleto interactivo de Ofertas Especiales de Vittoria en perfumería y cosmética. Pedí tu oferta favorita directo por WhatsApp.">
+    <link rel="canonical" href="https://vittoria.goto10.com.ar/ofertas.html">
+    <meta name="theme-color" content="#FAF6F1">
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+    <!-- Open Graph / WhatsApp -->
+    <meta property="og:title" content="Ofertas Especiales | Vittoria">
+    <meta property="og:description" content="Descubrí las promociones y descuentos vigentes de Vittoria. Consultá y pedí directo por WhatsApp.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://vittoria.goto10.com.ar/ofertas.html">
+    <meta property="og:locale" content="es_AR">
+    <meta property="og:site_name" content="Vittoria">
+    <meta property="og:image" content="https://vittoria.goto10.com.ar/assets/og-vittoria.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Vittoria — Ofertas Especiales">
 
-        body {
-            background-color: var(--bg-color);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            font-family: 'Poppins', sans-serif;
-            color: #fff;
-            overflow-x: hidden;
-        }
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Ofertas Especiales | Vittoria">
+    <meta name="twitter:description" content="Folleto interactivo de ofertas vigentes de Vittoria.">
+    <meta name="twitter:image" content="https://vittoria.goto10.com.ar/assets/og-vittoria.jpg">
 
-        /* Fondo */
-        body::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            background-image: url('victoria_full_background_1778091476134.png');
-            background-size: cover;
-            background-position: center;
-            z-index: -1;
-            filter: blur(5px) brightness(0.3);
-            transform: scale(1.1);
-        }
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 
-        /* Header */
-        .page-header {
-            width: 100%;
-            padding: 20px 24px;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            background: rgba(0,0,0,0.4);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
-        }
+    <!-- Tipografías -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-        .btn-back {
-            background: rgba(212, 175, 55, 0.1);
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            color: var(--primary-color);
-            padding: 8px 16px;
-            border-radius: 50px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .btn-back:hover {
-            background: rgba(212, 175, 55, 0.2);
-        }
-
-        .page-title {
-            font-family: 'Playfair Display', serif;
-            font-size: 1.3rem;
-            background: linear-gradient(135deg, #fff, #d4af37);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        /* Visor del libro */
-        .book-container {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            width: 100%;
-        }
-
-        #flip-book {
-            /* StPageFlip lo gestiona */
-        }
-
-        .page {
-            background: #1a1a1a;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-
-        .page img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-
-        /* Controles */
-        .book-controls {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            padding: 20px;
-            background: rgba(0,0,0,0.4);
-            backdrop-filter: blur(10px);
-            width: 100%;
-            justify-content: center;
-            border-top: 1px solid rgba(212, 175, 55, 0.15);
-        }
-
-        .btn-nav {
-            background: rgba(212, 175, 55, 0.15);
-            border: 1px solid rgba(212, 175, 55, 0.4);
-            color: var(--primary-color);
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            font-size: 1.2rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s ease;
-        }
-
-        .btn-nav:hover {
-            background: rgba(212, 175, 55, 0.3);
-            transform: scale(1.1);
-        }
-
-        .btn-nav:disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .page-counter {
-            font-size: 0.85rem;
-            color: rgba(255,255,255,0.5);
-            min-width: 80px;
-            text-align: center;
-        }
-
-        /* Loading y Error */
-        .status-screen {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 20px;
-            min-height: 300px;
-            text-align: center;
-            padding: 40px;
-        }
-
-        .status-icon {
-            font-size: 3rem;
-        }
-
-        .status-text {
-            color: rgba(255,255,255,0.6);
-            font-size: 0.95rem;
-            line-height: 1.6;
-        }
-
-        .loading-spinner {
-            width: 40px;
-            height: 40px;
-            border: 3px solid rgba(212, 175, 55, 0.2);
-            border-top-color: var(--primary-color);
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        /* Instrucción de swipe */
-        .swipe-hint {
-            font-size: 0.75rem;
-            color: rgba(255,255,255,0.35);
-            text-align: center;
-            padding-bottom: 8px;
-        }
-    </style>
+    <link rel="stylesheet" href="styles.css?v=7.0">
+    <script src="https://unpkg.com/page-flip@2.0.7/dist/js/page-flip.browser.js" defer></script>
 </head>
-<body>
-    <div class="page-header">
-        <a href="index.html" class="btn-back">← Volver</a>
-        <h1 class="page-title">⭐ Ofertas Especiales</h1>
-    </div>
+<body class="ofertas-page">
+    <header class="ofertas-header" id="ofertas-header">
+        <div class="ofertas-header-inner">
+            <a href="index.html" class="btn-back" aria-label="Volver a los catálogos de Vittoria">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="19" y1="12" x2="5" y2="12"/>
+                    <polyline points="12 19 5 12 12 5"/>
+                </svg>
+                <span>Volver</span>
+            </a>
 
-    <div class="book-container" id="book-container">
-        <div class="status-screen" id="status-screen">
-            <div class="loading-spinner"></div>
-            <p class="status-text">Cargando las ofertas...</p>
+            <div class="page-title-group">
+                <svg class="page-title-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2.5l2.4 6.1 6.1 2.4-6.1 2.4-2.4 6.1-2.4-6.1-6.1-2.4 6.1-2.4L12 2.5z"/>
+                </svg>
+                <h1 class="page-title">Ofertas Especiales</h1>
+            </div>
+
+            <div class="ofertas-header-spacer" aria-hidden="true"></div>
         </div>
-    </div>
+    </header>
 
-    <div class="swipe-hint" id="swipe-hint" style="display:none;">
-        ← Deslizá o usá las flechas del teclado para pasar las páginas →
-    </div>
+    <main class="book-stage">
+        <div class="book-container" id="book-container">
+            <div class="status-screen" id="status-screen" role="status" aria-live="polite">
+                <div class="loading-spinner" aria-hidden="true"></div>
+                <p class="status-text">Cargando las ofertas vigentes...</p>
+            </div>
+        </div>
 
-    <div class="book-controls" id="book-controls" style="display:none;">
-        <button class="btn-nav" id="btn-prev" onclick="prevPage()" aria-label="Página anterior">‹</button>
-        <span class="page-counter" id="page-counter">1 / 1</span>
-        <button class="btn-nav" id="btn-next" onclick="nextPage()" aria-label="Página siguiente">›</button>
-    </div>
+        <p class="swipe-hint" id="swipe-hint" hidden></p>
+    </main>
+
+    <footer class="book-footer-bar" id="book-footer-bar" hidden>
+        <div class="book-controls" id="book-controls">
+            <button type="button" class="btn-nav" id="btn-prev" aria-label="Página anterior">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6"/>
+                </svg>
+            </button>
+            <span class="page-counter" id="page-counter" aria-live="polite">1 / 1</span>
+            <button type="button" class="btn-nav" id="btn-next" aria-label="Página siguiente">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6"/>
+                </svg>
+            </button>
+        </div>
+
+        <a
+            href="https://wa.me/5491134920111?text=Hola!%20Vengo%20de%20la%20web%20de%20Vittoria%20y%20me%20interesa%20la%20oferta%20de%20la%20p%C3%A1gina%201"
+            class="btn-whatsapp-oferta"
+            id="btn-whatsapp-oferta"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            <span>Pedir esta oferta por WhatsApp</span>
+        </a>
+    </footer>
 
     <script>
-        // ID de la carpeta "Ofertas Especiales" en tu Drive
-        // El script de Google nos devuelve las imágenes
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzExdds6b-GohChV2QznSANOvUf7G5XhKVUCkkZ2zaYc_clykdL4kGvrmdMgQ4Owzo/exec?type=ofertas';
+        (() => {
+            'use strict';
 
-        let pageFlip = null;
+            const SCRIPT_URL =
+                'https://script.google.com/macros/s/AKfycbzExdds6b-GohChV2QznSANOvUf7G5XhKVUCkkZ2zaYc_clykdL4kGvrmdMgQ4Owzo/exec?type=ofertas';
+            const WHATSAPP_BASE = 'https://wa.me/5491134920111?text=';
+            const FETCH_TIMEOUT_MS = 15000;
+            const PAGE_ASPECT_RATIO = 1.32; // alto / ancho editorial
+            const SVG_NS = 'http://www.w3.org/2000/svg';
 
-        async function loadOfertas() {
-            try {
-                const response = await fetch(SCRIPT_URL);
-                if (!response.ok) throw new Error('No se pudo conectar');
-                const data = await response.json();
+            let pageFlip = null;
+            let loadedImages = [];
+            let lastLayoutKey = '';
+            let resizeTimer = null;
 
-                if (!data.images || data.images.length === 0) {
-                    showError('📭', 'No hay ofertas disponibles por el momento.<br>¡Volvé pronto!');
+            function isValidImageUrl(rawUrl) {
+                if (typeof rawUrl !== 'string') return false;
+                try {
+                    const parsed = new URL(rawUrl.trim());
+                    return parsed.protocol === 'https:';
+                } catch {
+                    return false;
+                }
+            }
+
+            function isTouchDevice() {
+                return window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+            }
+
+            function updateHintText() {
+                const hintEl = document.getElementById('swipe-hint');
+                if (!hintEl) return;
+                hintEl.textContent = isTouchDevice()
+                    ? 'Deslizá las páginas o usá los botones · Podés pellizcar para hacer zoom'
+                    : 'Hacé clic en las esquinas o usá las flechas ← → del teclado para pasar de página';
+                hintEl.hidden = false;
+            }
+
+            function computeBookDimensions(imageCount) {
+                const headerEl = document.getElementById('ofertas-header');
+                const footerEl = document.getElementById('book-footer-bar');
+                const headerH = headerEl ? headerEl.offsetHeight : 66;
+                const footerH = footerEl && !footerEl.hidden ? footerEl.offsetHeight : (window.innerWidth >= 720 ? 74 : 132);
+                const hintAndPaddingH = 62;
+
+                const availW = Math.max(240, window.innerWidth - (window.innerWidth >= 720 ? 56 : 24));
+                const availH = Math.max(280, window.innerHeight - headerH - footerH - hintAndPaddingH);
+
+                const isDesktopSpread = window.innerWidth >= 900 && imageCount > 1;
+
+                let pageW;
+                let pageH;
+
+                if (isDesktopSpread) {
+                    const maxSingleW = Math.floor(availW / 2);
+                    const maxWFromH = Math.floor(availH / PAGE_ASPECT_RATIO);
+                    pageW = Math.max(220, Math.min(maxSingleW, maxWFromH, 440));
+                    pageH = Math.round(pageW * PAGE_ASPECT_RATIO);
+                } else {
+                    const maxWFromH = Math.floor(availH / PAGE_ASPECT_RATIO);
+                    pageW = Math.max(220, Math.min(availW, maxWFromH, 460));
+                    pageH = Math.round(pageW * PAGE_ASPECT_RATIO);
+                }
+
+                return { pageW, pageH, isDesktopSpread };
+            }
+
+            function destroyFlipBook() {
+                if (pageFlip) {
+                    try {
+                        pageFlip.destroy();
+                    } catch {
+                        // Ignorar si ya fue desmontado
+                    }
+                    pageFlip = null;
+                }
+            }
+
+            function buildFlipBook(images, startIndex = 0) {
+                const container = document.getElementById('book-container');
+                const footerBar = document.getElementById('book-footer-bar');
+                if (!container || !footerBar) return;
+
+                if (!window.St || !window.St.PageFlip) {
+                    showStatusMessage('No se pudo inicializar el visor de ofertas. Intentá recargar la página.', true);
                     return;
                 }
 
-                buildFlipBook(data.images);
+                // Mostrar barra inferior antes de medir alto disponible real
+                footerBar.hidden = false;
+                updateHintText();
 
-            } catch (err) {
-                console.error(err);
-                showError('⚠️', 'No se pudieron cargar las ofertas.<br>Verificá tu conexión e intentá de nuevo.');
+                const { pageW, pageH, isDesktopSpread } = computeBookDimensions(images.length);
+                lastLayoutKey = `${isDesktopSpread ? 'D' : 'S'}-${Math.round(pageW / 16)}-${Math.round(pageH / 16)}`;
+
+                destroyFlipBook();
+
+                const bookEl = document.createElement('div');
+                bookEl.id = 'flip-book';
+
+                const total = images.length;
+                images.forEach((imgUrl, idx) => {
+                    const page = document.createElement('div');
+                    page.className = 'page';
+                    page.style.width = `${pageW}px`;
+                    page.style.height = `${pageH}px`;
+
+                    const img = document.createElement('img');
+                    img.src = imgUrl;
+                    img.alt = `Oferta especial Vittoria - Página ${idx + 1} de ${total}`;
+                    img.loading = 'lazy';
+                    img.decoding = 'async';
+
+                    page.appendChild(img);
+                    bookEl.appendChild(page);
+                });
+
+                container.replaceChildren(bookEl);
+
+                pageFlip = new window.St.PageFlip(bookEl, {
+                    width: pageW,
+                    height: pageH,
+                    size: 'fixed',
+                    usePortrait: !isDesktopSpread,
+                    showCover: false,
+                    mobileScrollSupport: true,
+                    drawShadow: true,
+                    maxShadowOpacity: 0.25,
+                    flippingTime: 550,
+                    startPage: Math.max(0, Math.min(startIndex, total - 1))
+                });
+
+                pageFlip.loadFromHTML(bookEl.querySelectorAll('.page'));
+                pageFlip.on('flip', () => updateCounterAndWhatsApp());
+                pageFlip.on('changeOrientation', () => updateCounterAndWhatsApp());
+
+                updateCounterAndWhatsApp();
             }
-        }
 
-        function buildFlipBook(images) {
-            const container = document.getElementById('book-container');
-            container.innerHTML = '';
+            function getVisiblePageRange() {
+                if (!pageFlip) return { start: 1, end: 1, total: 1 };
+                const total = pageFlip.getPageCount() || 1;
+                const currentIdx = pageFlip.getCurrentPageIndex();
+                const start = Math.min(total, Math.max(1, currentIdx + 1));
 
-            // Tamaño adaptable al dispositivo
-            const maxW = Math.min(window.innerWidth - 40, 480);
-            const bookW = maxW;
-            const bookH = bookW * 1.3;
+                let isLandscape = false;
+                try {
+                    isLandscape = pageFlip.getOrientation() === 'landscape';
+                } catch {
+                    isLandscape = window.innerWidth >= 900 && total > 1;
+                }
 
-            // Crear el div del libro
-            const bookEl = document.createElement('div');
-            bookEl.id = 'flip-book';
-            container.appendChild(bookEl);
-
-            // Crear páginas
-            images.forEach(imgUrl => {
-                const page = document.createElement('div');
-                page.className = 'page';
-                page.style.width = bookW + 'px';
-                page.style.height = bookH + 'px';
-                const img = document.createElement('img');
-                img.src = imgUrl;
-                img.alt = 'Oferta especial';
-                page.appendChild(img);
-                bookEl.appendChild(page);
-            });
-
-            // Inicializar StPageFlip
-            pageFlip = new St.PageFlip(bookEl, {
-                width: bookW,
-                height: bookH,
-                showCover: false,
-                mobileScrollSupport: false,
-                drawShadow: true,
-                flippingTime: 600,
-            });
-
-            pageFlip.loadFromHTML(bookEl.querySelectorAll('.page'));
-
-            pageFlip.on('flip', () => updateCounter());
-
-            // Mostrar controles
-            document.getElementById('book-controls').style.display = 'flex';
-            document.getElementById('swipe-hint').style.display = 'block';
-            updateCounter();
-        }
-
-        function updateCounter() {
-            const total = pageFlip ? pageFlip.getPageCount() : 0;
-            const current = pageFlip ? pageFlip.getCurrentPageIndex() + 1 : 1;
-            document.getElementById('page-counter').textContent = `${current} / ${total}`;
-            document.getElementById('btn-prev').disabled = current <= 1;
-            document.getElementById('btn-next').disabled = current >= total;
-        }
-
-        function prevPage() { if (pageFlip) pageFlip.flipPrev(); }
-        function nextPage() { if (pageFlip) pageFlip.flipNext(); }
-
-        // Soporte de navegación por teclado (Accesibilidad y UX)
-        window.addEventListener('keydown', (e) => {
-            if (!pageFlip) return;
-            if (e.key === 'ArrowLeft') {
-                prevPage();
-            } else if (e.key === 'ArrowRight') {
-                nextPage();
+                const end = isLandscape && start < total ? start + 1 : start;
+                return { start, end, total };
             }
-        });
 
-        function showError(icon, msg) {
-            document.getElementById('status-screen').innerHTML = `
-                <div class="status-icon">${icon}</div>
-                <p class="status-text">${msg}</p>
-            `;
-        }
+            function updateCounterAndWhatsApp() {
+                const { start, end, total } = getVisiblePageRange();
+                const counterEl = document.getElementById('page-counter');
+                const btnPrev = document.getElementById('btn-prev');
+                const btnNext = document.getElementById('btn-next');
+                const waBtn = document.getElementById('btn-whatsapp-oferta');
 
-        loadOfertas();
+                const pageLabel = end > start ? `${start}–${end}` : `${start}`;
+
+                if (counterEl) {
+                    counterEl.textContent = `${pageLabel} / ${total}`;
+                }
+                if (btnPrev) {
+                    btnPrev.disabled = start <= 1;
+                }
+                if (btnNext) {
+                    btnNext.disabled = end >= total;
+                }
+                if (waBtn) {
+                    const text = `Hola! Vengo de la web de Vittoria y me interesa la oferta de la página ${pageLabel}`;
+                    waBtn.href = `${WHATSAPP_BASE}${encodeURIComponent(text)}`;
+                    waBtn.setAttribute('aria-label', `Pedir por WhatsApp la oferta de la página ${pageLabel}`);
+                }
+            }
+
+            function createAlertSvg() {
+                const svg = document.createElementNS(SVG_NS, 'svg');
+                svg.setAttribute('viewBox', '0 0 24 24');
+                svg.setAttribute('fill', 'none');
+                svg.setAttribute('stroke', 'currentColor');
+                svg.setAttribute('stroke-width', '2');
+                svg.setAttribute('stroke-linecap', 'round');
+                svg.setAttribute('stroke-linejoin', 'round');
+                svg.setAttribute('aria-hidden', 'true');
+
+                const circle = document.createElementNS(SVG_NS, 'circle');
+                circle.setAttribute('cx', '12');
+                circle.setAttribute('cy', '12');
+                circle.setAttribute('r', '10');
+                const l1 = document.createElementNS(SVG_NS, 'line');
+                l1.setAttribute('x1', '12');
+                l1.setAttribute('y1', '8');
+                l1.setAttribute('x2', '12');
+                l1.setAttribute('y2', '12');
+                const l2 = document.createElementNS(SVG_NS, 'line');
+                l2.setAttribute('x1', '12');
+                l2.setAttribute('y1', '16');
+                l2.setAttribute('x2', '12.01');
+                l2.setAttribute('y2', '16');
+
+                svg.appendChild(circle);
+                svg.appendChild(l1);
+                svg.appendChild(l2);
+                return svg;
+            }
+
+            function showLoadingState() {
+                const container = document.getElementById('book-container');
+                if (!container) return;
+
+                const screen = document.createElement('div');
+                screen.className = 'status-screen';
+                screen.setAttribute('role', 'status');
+                screen.setAttribute('aria-live', 'polite');
+
+                const spinner = document.createElement('div');
+                spinner.className = 'loading-spinner';
+                spinner.setAttribute('aria-hidden', 'true');
+
+                const text = document.createElement('p');
+                text.className = 'status-text';
+                text.textContent = 'Cargando las ofertas vigentes...';
+
+                screen.appendChild(spinner);
+                screen.appendChild(text);
+                container.replaceChildren(screen);
+            }
+
+            function showStatusMessage(message, allowRetry) {
+                const container = document.getElementById('book-container');
+                const footerBar = document.getElementById('book-footer-bar');
+                const hintEl = document.getElementById('swipe-hint');
+                if (footerBar) footerBar.hidden = true;
+                if (hintEl) hintEl.hidden = true;
+                if (!container) return;
+
+                const screen = document.createElement('div');
+                screen.className = 'status-screen';
+
+                const iconWrap = document.createElement('div');
+                iconWrap.className = 'status-icon-wrap';
+                iconWrap.appendChild(createAlertSvg());
+
+                const text = document.createElement('p');
+                text.className = 'status-text';
+                text.textContent = message;
+
+                screen.appendChild(iconWrap);
+                screen.appendChild(text);
+
+                if (allowRetry) {
+                    const retryBtn = document.createElement('button');
+                    retryBtn.type = 'button';
+                    retryBtn.className = 'btn-retry';
+                    retryBtn.textContent = 'Reintentar';
+                    retryBtn.addEventListener('click', () => {
+                        showLoadingState();
+                        loadOfertas();
+                    });
+                    screen.appendChild(retryBtn);
+                }
+
+                container.replaceChildren(screen);
+            }
+
+            async function loadOfertas() {
+                const controller = new AbortController();
+                const timerId = window.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+
+                try {
+                    const response = await fetch(SCRIPT_URL, {
+                        method: 'GET',
+                        signal: controller.signal,
+                        headers: { Accept: 'application/json' }
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const data = await response.json();
+
+                    const validImages = Array.isArray(data && data.images)
+                        ? data.images.filter(isValidImageUrl)
+                        : [];
+
+                    if (validImages.length === 0) {
+                        showStatusMessage('No hay ofertas disponibles por el momento. ¡Volvé pronto!', false);
+                        return;
+                    }
+
+                    loadedImages = validImages;
+                    buildFlipBook(loadedImages, 0);
+                } catch (err) {
+                    console.error('Error cargando ofertas:', err);
+                    showStatusMessage('No se pudieron cargar las ofertas. Verificá tu conexión e intentá de nuevo.', true);
+                } finally {
+                    window.clearTimeout(timerId);
+                }
+            }
+
+            function handleResizeDebounced() {
+                if (loadedImages.length === 0) return;
+                window.clearTimeout(resizeTimer);
+                resizeTimer = window.setTimeout(() => {
+                    const { pageW, pageH, isDesktopSpread } = computeBookDimensions(loadedImages.length);
+                    const nextKey = `${isDesktopSpread ? 'D' : 'S'}-${Math.round(pageW / 16)}-${Math.round(pageH / 16)}`;
+                    if (nextKey === lastLayoutKey) return;
+
+                    const currentIdx = pageFlip ? pageFlip.getCurrentPageIndex() : 0;
+                    buildFlipBook(loadedImages, currentIdx);
+                }, 220);
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                const btnPrev = document.getElementById('btn-prev');
+                const btnNext = document.getElementById('btn-next');
+
+                if (btnPrev) {
+                    btnPrev.addEventListener('click', () => {
+                        if (pageFlip) pageFlip.flipPrev();
+                    });
+                }
+
+                if (btnNext) {
+                    btnNext.addEventListener('click', () => {
+                        if (pageFlip) pageFlip.flipNext();
+                    });
+                }
+
+                window.addEventListener('keydown', (event) => {
+                    if (!pageFlip) return;
+                    if (event.key === 'ArrowLeft') {
+                        pageFlip.flipPrev();
+                    } else if (event.key === 'ArrowRight') {
+                        pageFlip.flipNext();
+                    }
+                });
+
+                window.addEventListener('resize', handleResizeDebounced);
+                window.addEventListener('orientationchange', handleResizeDebounced);
+
+                loadOfertas();
+            });
+        })();
     </script>
 </body>
 </html>
