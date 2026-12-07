@@ -223,6 +223,8 @@ button,
 
 button svg,
 button i,
+a.btn-icon svg,
+a.btn-icon i,
 a.btn-whatsapp svg,
 a.btn-whatsapp i {
     width: 18px;
@@ -650,6 +652,35 @@ textarea {
     color: var(--primary-color);
     border-left-color: var(--primary-color);
     font-weight: 600;
+}
+
+.nav-link-external {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 46px;
+    margin-top: 8px;
+    padding: 12px 14px 10px;
+    border-top: 1px solid var(--border-color);
+    color: var(--primary-color);
+    text-decoration: none;
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.92rem;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.nav-link-external i,
+.nav-link-external svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    pointer-events: none;
+}
+
+.nav-link-external:hover {
+    background: var(--primary-soft);
+    color: var(--primary-hover);
 }
 
 .sidebar-footer {
