@@ -4,7 +4,7 @@
     const APPS_SCRIPT_URL =
         'https://script.google.com/macros/s/AKfycbzExdds6b-GohChV2QznSANOvUf7G5XhKVUCkkZ2zaYc_clykdL4kGvrmdMgQ4Owzo/exec';
     const LOCAL_CATALOGS_URL = './catalogs.json';
-    const CACHE_KEY = 'vittoria_catalogs_cache_v1';
+    const CACHE_KEY = 'vittoria_catalogs_cache_v2';
     const CACHE_TTL_MS = 1000 * 60 * 60 * 24; // 24 horas
     const DRIVE_FILE_REGEX = /\/file\/d\/([a-zA-Z0-9_-]+)/;
     const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -101,12 +101,13 @@
         return result;
     }
 
-    async function fetchJsonWithTimeout(url, timeoutMs) {
+    async function fetchJsonWithTimeout(url, timeoutMs, cacheMode = 'default') {
         const controller = new AbortController();
         const timerId = window.setTimeout(() => controller.abort(), timeoutMs);
         try {
             const response = await fetch(url, {
                 method: 'GET',
+                cache: cacheMode,
                 signal: controller.signal,
                 headers: { Accept: 'application/json' }
             });
@@ -370,22 +371,23 @@
             hasRendered = true;
         }
 
-        // 2. Carga rápida desde ./catalogs.json (local / CDN, <50ms)
-        try {
-            const localRaw = await fetchJsonWithTimeout(LOCAL_CATALOGS_URL, 5000);
-            const localCatalogs = sanitizeCatalogList(localRaw);
-            if (localCatalogs.length > 0) {
-                renderCatalogs(localCatalogs);
-                writeCache(localCatalogs);
-                hasRendered = true;
+        // 2. Carga rápida desde ./catalogs.json (local / CDN, <50ms) solo si no hay caché confirmado
+        if (!hasRendered) {
+            try {
+                const localRaw = await fetchJsonWithTimeout(LOCAL_CATALOGS_URL, 5000, 'no-cache');
+                const localCatalogs = sanitizeCatalogList(localRaw);
+                if (localCatalogs.length > 0) {
+                    renderCatalogs(localCatalogs);
+                    hasRendered = true;
+                }
+            } catch (err) {
+                console.warn('No se pudo leer catalogs.json local:', err);
             }
-        } catch (err) {
-            console.warn('No se pudo leer catalogs.json local:', err);
         }
 
         // 3. Revalidación en segundo plano contra Google Apps Script
         try {
-            const liveRaw = await fetchJsonWithTimeout(APPS_SCRIPT_URL, 12000);
+            const liveRaw = await fetchJsonWithTimeout(APPS_SCRIPT_URL, 12000, 'no-store');
             if (liveRaw && !liveRaw.error) {
                 const liveCatalogs = sanitizeCatalogList(liveRaw);
                 if (liveCatalogs.length > 0) {
