@@ -35,23 +35,24 @@ def build_agent_prompt(
     catalog_tool: Path,
     sync_script: Path,
     work_scratch: Path,
+    python_exe: Path,
 ) -> str:
     return (
         f"Lee primero la skill `{skill_md}` y seguí estrictamente sus reglas (prohibido tocar `O:\\`). "
         f"Usá `{work_scratch}` como carpeta temporal para descargas, PDFs optimizados y previews. "
-        f"1) Ejecutá `python \"{cola_client}\" list-pending` para obtener los envíos en estado PENDIENTE. "
+        f"1) Ejecutá `\"{python_exe}\" \"{cola_client}\" list-pending` para obtener los envíos en estado PENDIENTE. "
         f"Si `count` es 0, terminá de inmediato sin hacer cambios. "
         f"2) Por cada envío PENDIENTE (en orden cronológico): "
-        f"a) Marcá estado PROCESANDO con `python \"{cola_client}\" set-status --id <ID> --status PROCESANDO --result \"Procesando en máquina 24h...\"`. "
+        f"a) Marcá estado PROCESANDO con `\"{python_exe}\" \"{cola_client}\" set-status --id <ID> --status PROCESANDO --result \"Procesando en máquina 24h...\"`. "
         f"b) Si `Tipo` es `PDF` y trae `File_ID`: descargalo con `gdrive readonly download <File_ID> --out \"{work_scratch}\\orig_<ID>.pdf\"`, "
-        f"inspeccionalo con `python \"{catalog_tool}\" inspect-pdf --input \"{work_scratch}\\orig_<ID>.pdf\" --output \"{work_scratch}\\inspect_<ID>.json\" --preview-dir \"{work_scratch}\\previews_<ID>\"` para confirmar marca (si `Marca` era `AUTO`), "
-        f"optimizalo debajo de 23.0 MB con `python \"{catalog_tool}\" optimize-pdf`, verificá las vistas previas con `read_file`, "
+        f"inspeccionalo con `\"{python_exe}\" \"{catalog_tool}\" inspect-pdf --input \"{work_scratch}\\orig_<ID>.pdf\" --output \"{work_scratch}\\inspect_<ID>.json\" --preview-dir \"{work_scratch}\\previews_<ID>\"` para confirmar marca (si `Marca` era `AUTO`), "
+        f"optimizalo debajo de 23.0 MB con `\"{python_exe}\" \"{catalog_tool}\" optimize-pdf`, verificá las vistas previas con `read_file`, "
         f"subilo a la subcarpeta correspondiente dentro de `Catalogos` (`1eiXyk3hAqvhl1xY3TtZBa5IPfU5V7EAZ`), verificá el tamaño exacto, "
         f"enviá a la papelera los PDFs anteriores de esa misma marca y también el archivo temporal `<File_ID>` de la bandeja. "
         f"c) Si `Tipo` es `LINK`: delegá primero en el subagente `browser` (`Model: \"flash\"`) para inspeccionar `Origen`; si hay CAPTCHA/bloqueo, "
         f"marcá ERROR con `set-status` y seguí con el siguiente; si hay PDF nativo o visor compatible (FlipHTML5, Peiperless, TurnJS), "
         f"compilalo/optimizalo debajo de 23.0 MB en `{work_scratch}` con `{catalog_tool}`, verificá las previews, subilo a la carpeta de la marca en `Catalogos`, verificá peso y enviá anteriores a la papelera. "
-        f"d) Marcá COMPLETADO con `python \"{cola_client}\" set-status --id <ID> --status COMPLETADO --result \"Publicado (<MB> MB) <URL_FINAL_DRIVE>\"` "
+        f"d) Marcá COMPLETADO con `\"{python_exe}\" \"{cola_client}\" set-status --id <ID> --status COMPLETADO --result \"Publicado (<MB> MB) <URL_FINAL_DRIVE>\"` "
         f"(o ERROR explicando el motivo si falló). "
         f"3) Tras procesar los envíos exitosos, ejecutá en `{repo_dir}`: `node \"{sync_script}\"` para actualizar `catalogs.json`. "
         f"Si `catalogs.json` cambió, ejecutá `git pull --rebase origin main`, `git add catalogs.json`, "
@@ -133,13 +134,14 @@ def main() -> int:
             return 1
         print(test_proc.stdout.strip())
 
-    prompt = build_agent_prompt(repo_dir, skill_md, cola_client, catalog_tool, sync_script, work_scratch)
+    python_exe = Path(sys.executable).resolve()
+    prompt = build_agent_prompt(repo_dir, skill_md, cola_client, catalog_tool, sync_script, work_scratch, python_exe)
 
     sidecar_payload = {
         "builtin": "schedule",
         "args": [
             args.cron,
-            sys.executable,
+            str(python_exe),
             str(installed_gate),
             "agentapi",
             "new-conversation",
@@ -159,6 +161,7 @@ def main() -> int:
                 f"write_file({repo_dir})",
                 f"read_file({work_scratch})",
                 f"write_file({work_scratch})",
+                f"command({python_exe})",
                 "command(python)",
                 "command(node)",
                 "command(gdrive readonly)",
